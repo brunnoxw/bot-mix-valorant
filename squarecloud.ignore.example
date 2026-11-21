@@ -1,0 +1,10 @@
+.env
+.env.*
+**/node_modules/
+.git/
+*.log
+logs/
+.cache/
+**/.next/cache/
+*.tsbuildinfo
+*.zip

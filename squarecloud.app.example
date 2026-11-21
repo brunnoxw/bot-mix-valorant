@@ -1,0 +1,8 @@
+DISPLAY_NAME=Bot Mix Valorant
+DESCRIPTION=Bot de mix de Valorant + painel
+MAIN=src/index.js
+MEMORY=1024
+VERSION=recommended
+SUBDOMAIN=meubot
+AUTORESTART=true
+START=npm run square

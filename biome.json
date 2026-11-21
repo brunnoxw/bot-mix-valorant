@@ -1,0 +1,41 @@
+{
+	"$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab",
+		"indentWidth": 2,
+		"lineWidth": 100,
+		"lineEnding": "lf"
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "double",
+			"trailingCommas": "es5",
+			"semicolons": "always"
+		}
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"recommended": true,
+			"suspicious": { "noExplicitAny": "off" },
+			"correctness": { "useExhaustiveDependencies": "warn" }
+		}
+	},
+	"overrides": [
+		{
+			"include": ["src/dashboard/frontend/components/v2/components-v2-builder.tsx"],
+			"linter": {
+				"rules": {
+					"a11y": { "all": false },
+					"performance": { "noDelete": "off" },
+					"suspicious": { "noArrayIndexKey": "off", "noExplicitAny": "off" }
+				}
+			}
+		}
+	],
+	"files": {
+		"ignore": ["node_modules", ".next", "dist", "build", "src/dashboard/frontend/components/ui"]
+	},
+	"organizeImports": { "enabled": true }
+}
