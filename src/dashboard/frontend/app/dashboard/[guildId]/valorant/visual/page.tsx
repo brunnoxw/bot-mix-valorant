@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Crown, Eye, ImageIcon, Loader2, Maximize2, Wand2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { EmptyState, PageHeader } from "@/components/dashboard/page-header";
 import { SaveBar } from "@/components/dashboard/save-bar";
@@ -39,19 +39,37 @@ const TIPOS: { id: Tipo; nome: string; desc: string }[] = [
 
 const PADRAO: Visual = { fila: "classico", entrada: "classico", veto: "classico", partida: "classico", resultado: "classico", ranking: "classico", perfil: "classico" };
 
-function Thumb({ src, alt, className }: { src: string; alt: string; className?: string }) {
-  const [ok, setOk] = useState<"carregando" | "ok" | "erro">("carregando");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: recomeça o carregamento quando a URL muda
-  useEffect(() => setOk("carregando"), [src]);
+type Carga = "carregando" | "ok" | "erro";
+
+function Thumb({ src, alt, className, fundo, prioridade }: { src: string; alt: string; className?: string; fundo?: string; prioridade?: boolean }) {
+  const [estado, setEstado] = useState<{ src: string; carga: Carga }>({ src, carga: "carregando" });
+  const carga: Carga = estado.src === src ? estado.carga : "carregando";
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = ref.current;
+    if (img?.complete && img.naturalWidth > 0) setEstado({ src, carga: "ok" });
+  }, [src]);
   return (
     <div className={cn("relative aspect-video w-full overflow-hidden rounded-lg bg-muted/40", className)}>
-      {ok === "carregando" && (
+      {fundo && <img src={fundo} alt="" aria-hidden className="absolute inset-0 size-full object-cover" />}
+      {carga === "carregando" && !fundo && (
         <div className="absolute inset-0 flex items-center justify-center">
           <Loader2 className="size-5 animate-spin text-muted-foreground" />
         </div>
       )}
-      {ok === "erro" && <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">Sem prévia agora</div>}
-      <img src={src} alt={alt} loading="lazy" onLoad={() => setOk("ok")} onError={() => setOk("erro")} className={cn("size-full object-cover transition-opacity duration-300", ok === "ok" ? "opacity-100" : "opacity-0")} />
+      {carga === "carregando" && fundo && <Loader2 className="absolute top-2 right-2 size-4 animate-spin text-white/80 drop-shadow" />}
+      {carga === "erro" && <div className="absolute inset-0 flex items-center justify-center bg-muted/60 text-xs text-muted-foreground">Sem prévia agora</div>}
+      <img
+        ref={ref}
+        src={src}
+        alt={alt}
+        loading={prioridade ? "eager" : "lazy"}
+        decoding="async"
+        fetchPriority={prioridade ? "high" : "auto"}
+        onLoad={() => setEstado({ src, carga: "ok" })}
+        onError={() => setEstado({ src, carga: "erro" })}
+        className={cn("relative size-full object-cover transition-opacity duration-200", carga === "ok" ? "opacity-100" : "opacity-0")}
+      />
     </div>
   );
 }
@@ -215,7 +233,7 @@ export default function VisualPage() {
 
           <div className="relative">
             <button type="button" className="group block w-full cursor-zoom-in" onClick={() => setZoom(src(tipo, atual, extra))} aria-label="Ampliar">
-              <Thumb src={src(tipo, atual, extra)} alt={`${tipoInfo.nome} · ${NOME_ESTILO[atual]}`} className="rounded-xl ring-1 ring-border/50" />
+              <Thumb src={src(tipo, atual, extra)} fundo={src(tipo, atual, `${extra}&mini=1`)} prioridade alt={`${tipoInfo.nome} · ${NOME_ESTILO[atual]}`} className="rounded-xl ring-1 ring-border/50" />
               <span className="absolute top-3 right-3 flex items-center gap-1 rounded-md bg-black/60 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
                 <Maximize2 className="size-3" /> ampliar
               </span>
@@ -253,7 +271,7 @@ export default function VisualPage() {
                   onClick={() => escolher(e.id)}
                   className={cn("rounded-xl border p-1.5 text-left transition-colors", emUso ? "border-primary/70 bg-primary/[0.08]" : olhando ? "border-primary/35" : "border-border/40 hover:border-primary/30")}
                 >
-                  <Thumb src={src(tipo, e.id, extra)} alt={e.nome} />
+                  <Thumb src={src(tipo, e.id, `${extra}&mini=1`)} prioridade alt={e.nome} />
                   <span className="mt-1.5 flex items-center gap-1.5 px-1 text-xs font-semibold">
                     <span className={cn("flex size-4 shrink-0 items-center justify-center rounded-full border", emUso ? "border-primary bg-primary text-primary-foreground" : "border-border")}>
                       {emUso && <Check className="size-2.5" strokeWidth={3} />}

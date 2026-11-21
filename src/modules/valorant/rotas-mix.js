@@ -209,14 +209,35 @@ router.get("/cards/perfil.png", P("view"), limiters.canvas, async (req, res) => 
 });
 
 const galeriaCache = new Map();
+const galeriaRenderizando = new Map();
 const GALERIA_TTL = 10 * 60_000;
+const MINI = [640, 360];
 function chaveGaleria(req, cfg, padrao) {
 	const { ESTILOS_CANVAS } = require("./models/ValorantConfig");
 	const estilo = ESTILOS_CANVAS.includes(req.query.estilo) ? req.query.estilo : "classico";
 	const layout = ESTILOS.includes(req.query.layout) ? req.query.layout : "classico";
 	const vip = req.query.vip !== "0";
-	return { estilo, layout, vip, key: [req.guild.id, req.params.tipo, estilo, layout, vip ? 1 : 0, cfg.corEmbed, req.guild.name, padrao].join("|") };
+	return { estilo, layout, vip, mini: req.query.mini === "1", key: [req.guild.id, req.params.tipo, estilo, layout, vip ? 1 : 0, cfg.corEmbed, req.guild.name, padrao].join("|") };
 }
+function guardarGaleria(key, buf) {
+	if (galeriaCache.size > 400) galeriaCache.delete(galeriaCache.keys().next().value);
+	galeriaCache.set(key, { buf, exp: Date.now() + GALERIA_TTL });
+}
+const cacheGaleria = (key) => {
+	const hit = galeriaCache.get(key);
+	return hit && hit.exp > Date.now() ? hit.buf : null;
+};
+async function miniatura(buf) {
+	const { createCanvas, loadImage } = require("@napi-rs/canvas");
+	const img = await loadImage(buf);
+	const c = createCanvas(MINI[0], MINI[1]);
+	const ctx = c.getContext("2d");
+	ctx.imageSmoothingQuality = "high";
+	ctx.drawImage(img, 0, 0, MINI[0], MINI[1]);
+	return c.encode("jpeg", 82);
+}
+const enviarJpeg = (res, buf) => res.set("Content-Type", "image/jpeg").set("Cache-Control", "private, max-age=600").send(buf);
+
 router.get(
 	"/galeria/:tipo.jpg",
 	P("view"),
@@ -226,19 +247,44 @@ router.get(
 		const [cfg, padrao] = await Promise.all([getConfig(req.guild.id), getPadrao()]);
 		const k = chaveGaleria(req, cfg, padrao.cardPadrao?.uuid);
 		req.galeria = { ...k, cfg };
-		const hit = galeriaCache.get(k.key);
-		if (hit && hit.exp > Date.now()) return res.set("Content-Type", "image/jpeg").set("Cache-Control", "private, max-age=300").send(hit.buf);
+		const pronta = cacheGaleria(k.mini ? `${k.key}|mini` : k.key);
+		if (pronta) return enviarJpeg(res, pronta);
+		const cheia = k.mini ? cacheGaleria(k.key) : null;
+		if (cheia) {
+			const m = await miniatura(cheia);
+			guardarGaleria(`${k.key}|mini`, m);
+			return enviarJpeg(res, m);
+		}
+		// A mesma imagem já está sendo gerada (miniatura + prévia grande ao mesmo tempo): espera ela
+		const andamento = galeriaRenderizando.get(k.key);
+		if (andamento) {
+			const buf = await andamento.catch(() => null);
+			if (!buf) return res.status(404).end();
+			if (!k.mini) return enviarJpeg(res, buf);
+			const m = await miniatura(buf);
+			guardarGaleria(`${k.key}|mini`, m);
+			return enviarJpeg(res, m);
+		}
 		next();
 	},
 	limiters.canvas,
 	async (req, res) => {
 		const galeria = require("./services/galeria");
-		const { estilo, layout, vip, key, cfg } = req.galeria;
-		const buf = await galeria.render(req.params.tipo, { estilo, layout, vip, accent: cfg.corEmbed, servidor: req.guild.name, formato: "jpeg" });
+		const { estilo, layout, vip, key, cfg, mini } = req.galeria;
+		const p = galeria.render(req.params.tipo, { estilo, layout, vip, accent: cfg.corEmbed, servidor: req.guild.name, formato: "jpeg" });
+		galeriaRenderizando.set(key, p);
+		let buf;
+		try {
+			buf = await p;
+		} finally {
+			galeriaRenderizando.delete(key);
+		}
 		if (!buf) return res.status(404).end();
-		if (galeriaCache.size > 300) galeriaCache.delete(galeriaCache.keys().next().value);
-		galeriaCache.set(key, { buf, exp: Date.now() + GALERIA_TTL });
-		res.set("Content-Type", "image/jpeg").set("Cache-Control", "private, max-age=300").send(buf);
+		guardarGaleria(key, buf);
+		if (!mini) return enviarJpeg(res, buf);
+		const m = await miniatura(buf);
+		guardarGaleria(`${key}|mini`, m);
+		enviarJpeg(res, m);
 	}
 );
 
