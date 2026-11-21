@@ -10,7 +10,7 @@
 ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%209-0F1923?style=for-the-badge&logo=mongodb&logoColor=FF4655)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-0F1923?style=for-the-badge&logoColor=FF4655)
 
-<img src=".github/assets/fila-esports.jpg" alt="Fila do mix" width="820">
+<img src=".github/assets/fila.jpg" alt="Fila do mix" width="820">
 
 </div>
 
@@ -32,9 +32,9 @@
 ## Galeria
 
 <div align="center">
-<img src=".github/assets/resultado-esports.jpg" alt="Resultado" width="49%"> <img src=".github/assets/ranking-classico.jpg" alt="Ranking" width="49%">
-<img src=".github/assets/partida-tatico.jpg" alt="Partida" width="49%"> <img src=".github/assets/perfil-poster.jpg" alt="Perfil" width="49%">
-<img src=".github/assets/entrada-classico.jpg" alt="Entrada na fila" width="49%"> <img src=".github/assets/veto-vidro.jpg" alt="Veto de mapas" width="49%">
+<img src=".github/assets/resultado.jpg" alt="Resultado" width="49%"> <img src=".github/assets/ranking.jpg" alt="Ranking" width="49%">
+<img src=".github/assets/partida.jpg" alt="Partida" width="49%"> <img src=".github/assets/perfil.jpg" alt="Perfil" width="49%">
+<img src=".github/assets/entrada.jpg" alt="Entrada na fila" width="49%"> <img src=".github/assets/veto.jpg" alt="Veto de mapas" width="49%">
 </div>
 
 ## Painel web
@@ -153,10 +153,10 @@ Achou uma falha? Me chame no Discord (abaixo) em vez de abrir uma issue pública
 
 Feito por **eaebb**.
 
-<a href="https://discord.com/users/1571753557617541184">
+<a href="https://discord.com/users/687022032726392839">
   <picture>
-    <source media="(max-width: 640px)" srcset="https://nnbio.wtf/api/discord-card/1571753557617541184.svg?layout=compacto">
-    <img alt="eaebb no Discord" src="https://nnbio.wtf/api/discord-card/1571753557617541184.svg" width="820">
+    <source media="(max-width: 640px)" srcset="https://api.nnbio.wtf/api/discord-card/687022032726392839.svg?layout=compacto">
+    <img alt="eaebb no Discord" src="https://api.nnbio.wtf/api/discord-card/687022032726392839.svg" width="820">
   </picture>
 </a>
 
