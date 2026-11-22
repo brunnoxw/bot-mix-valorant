@@ -17,13 +17,16 @@ const V2 = MessageFlags.IsComponentsV2;
 
 async function falha(interaction, e) {
 	const cfg = await getConfig(interaction.guildId).catch(() => null);
+	const publica = interaction.deferred && !interaction.replied && interaction.ephemeral === false;
+	if (publica) await interaction.deleteReply().catch(() => {});
+	const opts = publica ? { followUp: true } : {};
 	if (e instanceof engine.MixError) {
 		const key = e.texto && RESPOSTAS[e.texto] ? e.texto : "erro_api";
-		return responder(interaction, key, cfg, key === "erro_api" ? { erro: e.message } : e.vars);
+		return responder(interaction, key, cfg, key === "erro_api" ? { erro: e.message } : e.vars, opts);
 	}
-	if (e instanceof HenrikError || e instanceof players.PlayerError || e instanceof require("../perfil").PerfilError) return responder(interaction, "erro_api", cfg, { erro: e.message });
+	if (e instanceof HenrikError || e instanceof players.PlayerError || e instanceof require("../perfil").PerfilError) return responder(interaction, "erro_api", cfg, { erro: e.message }, opts);
 	log.error("Erro no mix:", e);
-	return responder(interaction, "erro_generico", cfg);
+	return responder(interaction, "erro_generico", cfg, {}, opts);
 }
 
 function registerModal(entrarDepois) {
@@ -64,8 +67,8 @@ async function entrada(interaction, r) {
 	return { vars, arquivo };
 }
 
-async function verPerfil(interaction, userId = interaction.user.id) {
-	await interaction.deferReply({ flags: EPH });
+async function verPerfil(interaction, userId = interaction.user.id, { publico = false } = {}) {
+	await interaction.deferReply(publico ? {} : { flags: EPH });
 	const guildId = interaction.guildId;
 	const cfg = await getConfig(guildId);
 	const member = interaction.member;
@@ -73,7 +76,7 @@ async function verPerfil(interaction, userId = interaction.user.id) {
 	await players.ensurePlayer(guildId, userId, proprio);
 	const png = await visuais.perfilPng({ guildId, userId, fallback: proprio });
 	const doc = await ValorantPlayer.findOne({ guildId, userId }, { username: 1 }).lean();
-	return responder(interaction, "perfil", cfg, { jogador: doc?.username ?? "" }, { arquivo: new AttachmentBuilder(png, { name: "perfil.png" }) });
+	return responder(interaction, "perfil", cfg, { jogador: doc?.username ?? "" }, { arquivo: new AttachmentBuilder(png, { name: "perfil.png" }), efemera: !publico });
 }
 
 async function verRanking(interaction, by = "elo", { publico = false } = {}) {

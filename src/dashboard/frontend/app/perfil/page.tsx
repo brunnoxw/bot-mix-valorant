@@ -210,7 +210,7 @@ export default function PerfilPage() {
                         <span className="text-foreground/40">·</span> {eu.riot.rank.nome}
                       </p>
                     ) : (
-                      <p className="mt-2 text-sm text-foreground/50">Conta Riot não vinculada (use /valorant registrar no servidor).</p>
+                      <p className="mt-2 text-sm text-foreground/50">Conta Riot não vinculada (use /valorant vincular no servidor).</p>
                     )}
                     <div className="mt-4 flex flex-wrap gap-2">
                       <span className="border border-foreground/15 px-3 py-1 text-xs font-bold tracking-[0.14em] uppercase" style={corte(6)}>

@@ -4,6 +4,7 @@ const { getEmoji } = require("../utils/cache");
 const { getSettings } = require("../services/settings");
 const { isGuildActive, isModuleEnabled } = require("../services/guilds");
 const { createLogger } = require("../utils/logger");
+const { comandoAntigo, existeNaVersaoAtual } = require("../handlers/commands");
 
 const log = createLogger("INTERACTION");
 const OWNERS = new Set(env.OWNER_IDS);
@@ -61,6 +62,9 @@ module.exports = {
 		let run;
 		if (interaction.isChatInputCommand()) {
 			cmd = client.commands.get(interaction.commandName);
+			if (!cmd || !existeNaVersaoAtual(cmd, interaction)) {
+				return replyError(interaction, `${getEmoji("info")} ${comandoAntigo(client, interaction)}`);
+			}
 			run = () => cmd.execute(interaction, client);
 		} else if (interaction.isMessageComponent() || interaction.isModalSubmit()) {
 			cmd = client.commands.get(interaction.customId.split(":")[0]);

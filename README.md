@@ -117,14 +117,17 @@ Copie `squarecloud.app.example` para `squarecloud.app`, ajuste o subdomínio e c
 
 ## Comandos
 
-| Comando | Descrição |
-| --- | --- |
-| `/valorant painel` | Publica a fila do mix num canal |
-| `/valorant vincular` · `desvincular` · `atualizar` | Conta Riot |
-| `/valorant perfil` · `estilo` | Card de perfil e layout dele |
-| `/valorant ranking` | Ranking da temporada |
-| `/background set` · `imagem` · `remover` | Fundo do perfil (VIP) |
-| `/ping` | Latência |
+| Comando | Quem vê | Descrição |
+| --- | --- | --- |
+| `/perfil valorant [jogador] [privado]` | o canal | Card de perfil (seu ou de outro jogador) |
+| `/ranking valorant [ordem] [privado]` | o canal | Top 10 da temporada |
+| `/valorant vincular` · `atualizar` · `desvincular` | só você | Conta Riot |
+| `/valorant estilo` | só você | Layout do seu card (com prévia) |
+| `/valorant painel` | só você | (Staff) Publica a fila do mix num canal |
+| `/background set` · `imagem` · `remover` | só você | Fundo do perfil (VIP) |
+| `/ping` | só você | Latência |
+
+Com `privado: true`, o perfil e o ranking aparecem só para quem usou. Erros sempre aparecem só para quem usou.
 
 ## Estrutura
 

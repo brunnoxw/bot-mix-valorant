@@ -123,7 +123,7 @@ const RESPOSTAS = {
 	perfil: {
 		grupo: "Perfil e ranking",
 		label: "Card de perfil",
-		descricao: "Botão Meu perfil e /valorant perfil.",
+		descricao: "/perfil valorant (no canal) e botão Meu perfil da fila (só para quem clicou).",
 		padrao: IMG_V2(null),
 		vars: [["jogador", "Nome do jogador do perfil", "brunno"]],
 		imagem: "perfil",
@@ -131,7 +131,7 @@ const RESPOSTAS = {
 	ranking: {
 		grupo: "Perfil e ranking",
 		label: "Card de ranking",
-		descricao: "Botão Ranking e /valorant ranking.",
+		descricao: "/ranking valorant (no canal) e botão Ranking da fila (só para quem clicou).",
 		padrao: IMG_V2(null),
 		vars: [["ordem", "Ordenado por", "ELO"]],
 		imagem: "ranking",
@@ -139,7 +139,7 @@ const RESPOSTAS = {
 	estilo_ok: {
 		grupo: "Perfil e ranking",
 		label: "Estilo do perfil trocado",
-		padrao: "{emoji:sucesso} Estilo do perfil: **{estilo}**. Troque o fundo com `/background set`.",
+		padrao: "{emoji:sucesso} Estilo do perfil: **{estilo}**. Mostre no canal com `/perfil valorant`; troque o fundo com `/background`.",
 		vars: [["estilo", "Estilo escolhido", "Vitrine"]],
 		imagem: "perfil",
 	},
