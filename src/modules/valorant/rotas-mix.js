@@ -255,7 +255,6 @@ router.get(
 			guardarGaleria(`${k.key}|mini`, m);
 			return enviarJpeg(res, m);
 		}
-		// A mesma imagem já está sendo gerada (miniatura + prévia grande ao mesmo tempo): espera ela
 		const andamento = galeriaRenderizando.get(k.key);
 		if (andamento) {
 			const buf = await andamento.catch(() => null);

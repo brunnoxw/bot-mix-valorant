@@ -66,7 +66,6 @@ function normalizarOpcao(o) {
 	};
 }
 
-/** Forma comparável de um comando (ignora id, versão e campos que o Discord preenche sozinho). */
 function normalizar(c) {
 	return JSON.stringify({
 		type: c.type ?? 1,
@@ -79,7 +78,6 @@ function normalizar(c) {
 	});
 }
 
-/** O que muda entre o que está no Discord e o que deveria estar. */
 function diferencas(atuais, desejados) {
 	const porNome = new Map(atuais.map((c) => [`${c.type ?? 1}:${c.name}`, c]));
 	const novos = [];
@@ -95,7 +93,6 @@ function diferencas(atuais, desejados) {
 }
 
 const filas = new Map();
-/** Uma sincronização por servidor de cada vez (boot, liberar servidor e comando antigo podem coincidir). */
 function emFila(guildId, fn) {
 	const anterior = filas.get(guildId) ?? Promise.resolve();
 	const atual = anterior.catch(() => {}).then(fn);
@@ -104,10 +101,6 @@ function emFila(guildId, fn) {
 	return atual;
 }
 
-/**
- * Deixa os comandos do servidor iguais aos do bot. Só envia ao Discord se algo mudou.
- * @returns {Promise<number>} quantidade de comandos no servidor, ou -1 se falhou
- */
 function syncGuildCommands(client, guildId, { forcar = false } = {}) {
 	return emFila(guildId, async () => {
 		try {
@@ -154,10 +147,6 @@ async function syncAllCommands(client) {
 }
 
 const ultimaResync = new Map();
-/**
- * Alguém usou um comando que não existe mais (o Discord guarda a lista em cache por um tempo).
- * Devolve o aviso para o usuário e ressincroniza aquele servidor (no máximo 1 vez por minuto).
- */
 function comandoAntigo(client, interaction) {
 	const sub = interaction.options?.getSubcommand?.(false);
 	const chave = sub ? `${interaction.commandName} ${sub}` : interaction.commandName;
@@ -172,7 +161,6 @@ function comandoAntigo(client, interaction) {
 		: "Esse comando não existe mais. A lista de comandos foi atualizada: recarregue o Discord (Ctrl+R) para ver os novos.";
 }
 
-/** O comando/subcomando que chegou existe na versão atual do bot? */
 function existeNaVersaoAtual(cmd, interaction) {
 	const opcoes = cmd.data.toJSON().options ?? [];
 	const temSubs = opcoes.some((o) => o.type === 1 || o.type === 2);
