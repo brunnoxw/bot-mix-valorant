@@ -103,7 +103,7 @@ function perfilClassico(ctx, { p, avatarUrl, displayName, accent, posicao, tempo
 
 	circleImage(ctx, imgs.get(avatarUrl), 200, 290, 118, accent, 6);
 	text(ctx, displayName.toUpperCase(), 360, 270, { font: title(96, 700), color: "#fff", maxW: 760, spacing: 1 });
-	text(ctx, p.riot ? `${p.riot.nome}#${p.riot.tag} · nível ${p.riot.nivel}` : "Conta Riot não vinculada", 364, 312, { font: body(26, 600), color: C.muted, maxW: 760 });
+	text(ctx, p.riot ? `${p.riot.nome}${p.riot.tag ? `#${p.riot.tag}` : ""} · nível ${p.riot.nivel}` : "Conta Riot não vinculada", 364, 312, { font: body(26, 600), color: C.muted, maxW: 760 });
 	pill(ctx, `${posicao ? `#${posicao} NO RANKING · ` : ""}${temporada.toUpperCase()}`, 364, 338, { font: body(16, 800), bg: `${accent}26`, color: accent, border: `${accent}66`, h: 34 });
 
 	const bx = W - 64 - 400;
@@ -160,7 +160,7 @@ function perfilVitrine(ctx, { p, avatarUrl, displayName, accent, posicao, tempor
 	const wR = W - 64 - x0;
 	circleImage(ctx, imgs.get(avatarUrl), x0 + 64, 136, 64, accent, 5);
 	text(ctx, displayName.toUpperCase(), x0 + 150, 142, { font: title(88, 700), color: "#fff", maxW: wR - 160, spacing: 1 });
-	text(ctx, p.riot ? `${p.riot.nome}#${p.riot.tag} · nível ${p.riot.nivel}` : "Conta Riot não vinculada", x0 + 152, 184, { font: body(24, 600), color: C.muted, maxW: wR - 160 });
+	text(ctx, p.riot ? `${p.riot.nome}${p.riot.tag ? `#${p.riot.tag}` : ""} · nível ${p.riot.nivel}` : "Conta Riot não vinculada", x0 + 152, 184, { font: body(24, 600), color: C.muted, maxW: wR - 160 });
 	pill(ctx, temporada.toUpperCase(), x0 + 152, 204, { font: body(15, 800), bg: `${accent}26`, color: accent, border: `${accent}66`, h: 32 });
 
 	const half = (wR - 20) / 2;
@@ -199,7 +199,7 @@ function perfilMinimal(ctx, { p, avatarUrl, displayName, accent, posicao, tempor
 
 	circleImage(ctx, imgs.get(avatarUrl), cx, 178, 96, accent, 6);
 	text(ctx, displayName.toUpperCase(), cx, 376, { font: title(100, 700), color: "#fff", align: "center", maxW: 1100, spacing: 2 });
-	text(ctx, `${p.riot ? `${p.riot.nome}#${p.riot.tag}` : "Conta Riot não vinculada"} · ${temporada}`, cx, 420, { font: body(24, 600), color: C.muted, align: "center", maxW: 1100 });
+	text(ctx, `${p.riot ? `${p.riot.nome}${p.riot.tag ? `#${p.riot.tag}` : ""}` : "Conta Riot não vinculada"} · ${temporada}`, cx, 420, { font: body(24, 600), color: C.muted, align: "center", maxW: 1100 });
 
 	text(ctx, "PONTOS NO MIX", cx, 486, { font: body(15, 800), color: C.muted, align: "center", spacing: 3 });
 	text(ctx, String(p.elo), cx, 642, { font: title(180, 700), color: accent, align: "center" });
@@ -302,7 +302,7 @@ async function renderRanking(d) {
 		const base = y + h;
 		circleImage(ctx, imgs.get(r.avatar), x + cw / 2, base - 248, first ? 52 : 46, medal, 4);
 		text(ctx, r.username ?? r.userId, x + cw / 2, base - 160, { font: body(first ? 30 : 27, 800), color: "#fff", align: "center", maxW: cw - 28 });
-		text(ctx, r.riot ? `${r.riot.nome}#${r.riot.tag}` : "", x + cw / 2, base - 130, { font: body(16, 600), color: C.muted, align: "center", maxW: cw - 28 });
+		text(ctx, r.riot ? `${r.riot.nome}${r.riot.tag ? `#${r.riot.tag}` : ""}` : "", x + cw / 2, base - 130, { font: body(16, 600), color: C.muted, align: "center", maxW: cw - 28 });
 		text(ctx, metricValue(r, metric), x + cw / 2, base - 52, { font: title(first ? 96 : 84, 700), color: first ? accent : "#fff", align: "center", maxW: cw - 24 });
 		text(ctx, `${metricLabel.toUpperCase()} · ${r.partidas} PARTIDAS · ${r.winrate}% WR`, x + cw / 2, base - 22, { font: body(13, 800), color: C.muted, align: "center", spacing: 1, maxW: cw - 24 });
 	});

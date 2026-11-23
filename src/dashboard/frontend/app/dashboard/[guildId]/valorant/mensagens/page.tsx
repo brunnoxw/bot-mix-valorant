@@ -59,7 +59,7 @@ const GRUPOS: { nome: string; icon: React.ComponentType<{ className?: string }> 
   { nome: "Permissões", icon: Lock },
   { nome: "Erros", icon: AlertTriangle },
 ];
-const IMAGEM_NOME = { entrada: "Card de entrada", perfil: "Card de perfil", ranking: "Card de ranking" } as const;
+const IMAGEM_NOME = { entrada: "Card de entrada", perfil: "Card de perfil", ranking: "Card de ranking", riot: "Card do histórico na Riot" } as const;
 
 const padraoDe = (d: RespostaDef): RespostaValor => (Array.isArray(d.padrao) ? { tipo: "v2", componentes: d.padrao } : d.padrao);
 

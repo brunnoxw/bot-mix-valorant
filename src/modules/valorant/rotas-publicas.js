@@ -10,6 +10,7 @@ const { getConfig } = require("./services/config");
 const stats = require("./services/stats");
 const { serializePlayer } = require("./services/players");
 const { tierIcon, tierName, tierColor } = require("./services/assets");
+const perfil = require("./services/perfil");
 
 const router = Router();
 const SNOWFLAKE = /^\d{17,20}$/;
@@ -37,7 +38,7 @@ function linha(p) {
 		userId: p.userId,
 		nome: p.username ?? "Jogador",
 		avatar: p.avatar ?? null,
-		riot: p.riot ? `${p.riot.nome}#${p.riot.tag}` : null,
+		riot: p.riot ? `${p.riot.nome}${p.riot.tag ? `#${p.riot.tag}` : ""}` : null,
 		rank: rank ? { tier: rank.tier, nome: rank.tierNome, icone: rank.icone, cor: rank.cor } : null,
 		elo: p.elo,
 		partidas: p.partidas,
@@ -113,6 +114,8 @@ router.get("/servidores/:guildId/ranking", async (req, res) => {
 		});
 		label = "ELO final";
 	}
+	const prefs = await perfil.getPerfis(rows.map((r) => r.userId));
+	for (const row of rows) if (prefs.get(row.userId)?.esconderTag && row.riot) row.riot = row.riot.split("#", 1)[0];
 	res.json({
 		servidor: { ...infoServidor(g), publico: !!cfg.rankingPublico, cor: cfg.corEmbed },
 		temporadas,
@@ -132,12 +135,14 @@ router.get("/eu", requireAuth, async (req, res) => {
 	const servidores = await Promise.all(
 		docs.map(async (doc) => {
 			const cfg = await getConfig(doc.guildId);
-			const [det, total, passadas] = await Promise.all([
+			const [det, total, passadas, pref] = await Promise.all([
 				stats.playerDetails(doc.guildId, uid),
 				ValorantPlayer.countDocuments({ guildId: doc.guildId, partidas: { $gt: 0 } }),
 				ValorantSeason.find({ guildId: doc.guildId, "classificacao.userId": uid }).sort({ numero: -1 }).lean(),
+				perfil.getPerfil(uid),
 			]);
 			const p = serializePlayer(doc);
+			if (pref.esconderTag && p.riot) p.riot.tag = null;
 			return {
 				servidor: { ...infoServidor(client.guilds.cache.get(doc.guildId)), publico: !!cfg.rankingPublico, cor: cfg.corEmbed },
 				temporada: { numero: cfg.temporada.numero, nome: cfg.temporada.nome },
@@ -154,11 +159,13 @@ router.get("/eu", requireAuth, async (req, res) => {
 		})
 	);
 	servidores.sort((a, b) => (b.jogador.partidas ?? 0) - (a.jogador.partidas ?? 0));
-	const riot = docs.find((d) => d.riot?.puuid)?.riot;
+	const riotPlayer = docs.find((d) => d.riot?.puuid);
+	const riot = riotPlayer?.riot;
+	const pref = riotPlayer ? await perfil.getPerfil(uid) : null;
 	res.json({
 		usuario: req.user,
 		staff: !!req.access?.hasAccess,
-		riot: riot ? { nome: riot.nome, tag: riot.tag, rank: { tier: riot.rank?.tier ?? 0, nome: tierName(riot.rank?.tier ?? 0), icone: tierIcon(riot.rank?.tier ?? 0, "large"), cor: tierColor(riot.rank?.tier ?? 0) } } : null,
+		riot: riot ? { nome: riot.nome, tag: pref?.esconderTag ? null : riot.tag, rank: { tier: riot.rank?.tier ?? 0, nome: tierName(riot.rank?.tier ?? 0), icone: tierIcon(riot.rank?.tier ?? 0, "large"), cor: tierColor(riot.rank?.tier ?? 0) } } : null,
 		servidores,
 	});
 });

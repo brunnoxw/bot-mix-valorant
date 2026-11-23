@@ -205,7 +205,7 @@ export default function PerfilPage() {
                         <img src={eu.riot.rank.icone} alt="" className="size-7" />
                         <span className="font-semibold">
                           {eu.riot.nome}
-                          <span className="text-foreground/40">#{eu.riot.tag}</span>
+                          {eu.riot.tag && <span className="text-foreground/40">#{eu.riot.tag}</span>}
                         </span>
                         <span className="text-foreground/40">·</span> {eu.riot.rank.nome}
                       </p>

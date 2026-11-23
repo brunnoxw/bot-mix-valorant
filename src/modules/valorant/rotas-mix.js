@@ -88,6 +88,9 @@ router.get("/respostas/:key/imagem", P("view"), limiters.canvas, async (req, res
 	else if (def.imagem === "perfil") {
 		const top = await ValorantPlayer.findOne({ guildId: req.guild.id }, { userId: 1 }).sort({ elo: -1 }).lean();
 		png = top ? await visuais.perfilPng({ guildId: req.guild.id, userId: top.userId }) : null;
+	} else if (def.imagem === "riot") {
+		const cfg = await getConfig(req.guild.id);
+		png = await require("./canvas/riot").renderHistoricoRiot({ historico: require("./services/riot").exemplo(), nomeDiscord: "jogador", avatar: "https://cdn.discordapp.com/embed/avatars/2.png", banner: null, accent: cfg.corEmbed });
 	} else {
 		const s = await sampleSlots(req.guild.id);
 		png = await canvas.renderEntrada({ p: { ...s[0], capitao: true }, team: "red", vaga: 1, tamanho: 5, naFila: 7, total: 10, capitao: true, servidor: req.guild.name, proximoMix: 1 });
@@ -116,7 +119,7 @@ async function sampleSlots(guildId) {
 			id: p?.userId ?? `demo${i}`,
 			nome: p?.username ?? nomes[i],
 			avatar: p?.avatar ?? `https://cdn.discordapp.com/embed/avatars/${i % 6}.png`,
-			riot: p?.riot ? `${p.riot.nome}#${p.riot.tag}` : `Jogador${i}#BR1`,
+			riot: p?.riot ? perfil.nomeRiot(p.riot, prefs.get(p.userId)) : `Jogador${i}#BR1`,
 			tier,
 			tierNome: tierName(tier),
 			tierIcon: tierIcon(tier, "large"),

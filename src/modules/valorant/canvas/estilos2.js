@@ -623,7 +623,7 @@ async function ranking(nome, d) {
 		tag(ctx, T, `#${idx + 1}`, x + 16, y + 16, { bg: medal, cor: "#1b1405", h: 40, size: 20 });
 		avatar(ctx, T, imgs.get(r.avatar), x + cw / 2 - 40, y + ah - 50, 80, medal);
 		texto(ctx, cx(T, r.username ?? r.userId), x + cw / 2, y + ah + 62, { font: fonteTitulo(T, 38), color: T.texto, align: "center", maxW: cw - 24 });
-		texto(ctx, r.riot ? `${r.riot.nome}#${r.riot.tag}` : "", x + cw / 2, y + ah + 88, { font: body(14, 600), color: T.fraco, align: "center", maxW: cw - 24 });
+		texto(ctx, r.riot ? `${r.riot.nome}${r.riot.tag ? `#${r.riot.tag}` : ""}` : "", x + cw / 2, y + ah + 88, { font: body(14, 600), color: T.fraco, align: "center", maxW: cw - 24 });
 		titulo(ctx, T, valor(r, metric), x + cw / 2, y + h - 34, first ? 84 : 70, { align: "center", cor: first ? T.red : T.texto });
 		rotulo(ctx, T, `${metricLabel} · ${r.winrate}% WR`, x + cw / 2, y + h - 14, { align: "center", size: 11 });
 	});
@@ -688,7 +688,7 @@ async function perfil(nome, d) {
 		ctx.fillRect(nx - 12, topo + 6, Math.min(nomeW + 24, 760), 150);
 	}
 	titulo(ctx, T, d.displayName, nx, topo + 86, tamTitulo(ctx, T, d.displayName, nomeW, 104, 50), { maxW: nomeW });
-	texto(ctx, p.riot ? `${p.riot.nome}#${p.riot.tag} · nível ${p.riot.nivel}` : "Conta Riot não vinculada", nx + 2, topo + 120, { font: body(22, 600), color: T.fraco, maxW: nomeW });
+	texto(ctx, p.riot ? `${p.riot.nome}${p.riot.tag ? `#${p.riot.tag}` : ""} · nível ${p.riot.nivel}` : "Conta Riot não vinculada", nx + 2, topo + 120, { font: body(22, 600), color: T.fraco, maxW: nomeW });
 	tag(ctx, T, `${!vitrine && d.posicao ? `#${d.posicao} · ` : ""}${d.temporada}`, nx, topo + 136, { bg: T.red, cor: "#fff", h: 30, size: 13 });
 	const bx = W - 64 - 330;
 	caixa(ctx, T, bx, topo - 10, 330, 210);

@@ -63,7 +63,7 @@ function Podio({ rows, by, base }: { rows: ValPlayer[]; by: Ordem; base: string 
               <AvatarFallback>{initials(p.username ?? "?")}</AvatarFallback>
             </Avatar>
             <p className="mt-2 w-full truncate text-sm font-semibold group-hover:text-primary">{p.username ?? p.userId}</p>
-            <p className="w-full truncate text-xs text-muted-foreground">{p.riot ? `${p.riot.nome}#${p.riot.tag}` : "—"}</p>
+            <p className="w-full truncate text-xs text-muted-foreground">{p.riot ? `${p.riot.nome}${p.riot.tag ? `#${p.riot.tag}` : ""}` : "—"}</p>
             <p className="mt-2 text-xl font-bold tabular-nums sm:text-2xl">{valor(p, by)}</p>
             <span className="mt-1 text-xs font-bold" style={{ color: MEDALHAS[pos] }}>
               #{pos + 1}

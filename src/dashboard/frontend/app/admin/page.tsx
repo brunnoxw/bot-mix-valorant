@@ -1,8 +1,9 @@
 "use client";
 
-import { Activity, ArrowRight, BellRing, Bot, Clock, Database, KeyRound, RefreshCw, Server, ShieldCheck, Users } from "lucide-react";
+import { Activity, ArrowRight, BellRing, Bot, Clock, Database, ImageUp, KeyRound, Loader2, RefreshCw, Server, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { GuildStatusBadge } from "@/components/admin/guild-status";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -13,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/auth-context";
 import { useApi } from "@/hooks/use-api";
+import { api, errorMessage } from "@/lib/api";
 import { auditLabel, fmtDate, timeAgo } from "@/lib/audit";
 import { displayName, formatDuration, initials } from "@/lib/discord";
 import type { AdminOverview, AuditEntry } from "@/lib/types";
@@ -38,6 +40,9 @@ export default function AdminHome() {
   const { me } = useAuth();
   const { data, loading, reload } = useApi<AdminOverview>("/api/admin/geral");
   const audit = useApi<{ logs: AuditEntry[] }>("/api/admin/auditoria?limit=8");
+  const avatarInput = useRef<HTMLInputElement>(null);
+  const bannerInput = useRef<HTMLInputElement>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   useEffect(() => {
     const t = setInterval(reload, 20_000);
@@ -46,6 +51,26 @@ export default function AdminHome() {
 
   if (!data) return <Skeleton className="h-[600px] rounded-2xl" />;
   const { bot, servidores, alertas, henrik, database } = data;
+
+  async function uploadProfileImage(file: File | undefined, kind: "avatar" | "banner") {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return toast.error("Selecione um arquivo de imagem.");
+    if (file.size > 8 * 1024 * 1024) return toast.error("A imagem deve ter no máximo 8 MB.");
+    const form = new FormData();
+    form.append("file", file);
+    setUploadingAvatar(true);
+    try {
+      await api(`/api/admin/${kind}`, { method: "POST", form });
+      toast.success(kind === "avatar" ? "Foto de perfil do bot atualizada." : "Banner do bot atualizado.");
+      await reload();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setUploadingAvatar(false);
+      if (avatarInput.current) avatarInput.current.value = "";
+      if (bannerInput.current) bannerInput.current.value = "";
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -61,6 +86,7 @@ export default function AdminHome() {
 
       <Card className="relative overflow-hidden">
         <div className="pointer-events-none absolute -top-20 -left-10 size-60 rounded-full bg-primary/15 blur-3xl" />
+        {bot.banner && <img src={bot.banner} alt="" className="absolute inset-x-0 top-0 h-24 w-full object-cover opacity-35" />}
         <CardContent className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
           <Avatar className="size-16 ring-2 ring-primary/40">
             <AvatarImage src={bot.avatar ?? undefined} alt="" />
@@ -77,6 +103,14 @@ export default function AdminHome() {
               Node {data.process.node} · discord.js {data.process.discordjs} · {bot.comandos} comandos · uptime {formatDuration(bot.uptimeMs)}
             </p>
           </div>
+          <input ref={avatarInput} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="hidden" onChange={(e) => uploadProfileImage(e.target.files?.[0], "avatar")} />
+          <input ref={bannerInput} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="hidden" onChange={(e) => uploadProfileImage(e.target.files?.[0], "banner")} />
+          <Button variant="outline" size="sm" disabled={!bot.ready || uploadingAvatar} onClick={() => avatarInput.current?.click()}>
+            {uploadingAvatar ? <Loader2 className="animate-spin" /> : <ImageUp />} Trocar foto
+          </Button>
+          <Button variant="outline" size="sm" disabled={!bot.ready || uploadingAvatar} onClick={() => bannerInput.current?.click()}>
+            {uploadingAvatar ? <Loader2 className="animate-spin" /> : <ImageUp />} Trocar banner
+          </Button>
         </CardContent>
       </Card>
 

@@ -97,13 +97,22 @@ async function cardPadraoId() {
 
 async function getPerfil(userId) {
 	const [doc, vips, padrao] = await Promise.all([ValorantPerfil.findOne({ userId }).lean(), vip.vipSet(), cardPadraoId()]);
-	return { userId, estilo: doc?.estilo ?? "classico", card: doc?.card ?? null, vip: vips.has(userId), padrao };
+	return { userId, estilo: doc?.estilo ?? "classico", card: doc?.card ?? null, esconderTag: doc?.esconderTag ?? false, vip: vips.has(userId), padrao };
 }
 
 async function getPerfis(userIds) {
 	const [docs, vips, padrao] = await Promise.all([ValorantPerfil.find({ userId: { $in: userIds } }).lean(), vip.vipSet(), cardPadraoId()]);
 	const porId = new Map(docs.map((d) => [d.userId, d]));
-	return new Map(userIds.map((id) => [id, { userId: id, estilo: porId.get(id)?.estilo ?? "classico", card: porId.get(id)?.card ?? null, vip: vips.has(id), padrao }]));
+	return new Map(userIds.map((id) => [id, { userId: id, estilo: porId.get(id)?.estilo ?? "classico", card: porId.get(id)?.card ?? null, esconderTag: porId.get(id)?.esconderTag ?? false, vip: vips.has(id), padrao }]));
+}
+
+async function setEsconderTag(userId, esconderTag) {
+	await ValorantPerfil.updateOne({ userId }, { $set: { esconderTag: !!esconderTag } }, { upsert: true });
+}
+
+function nomeRiot(riot, pref) {
+	if (!riot?.nome) return "";
+	return pref?.esconderTag || !riot.tag ? riot.nome : `${riot.nome}#${riot.tag}`;
 }
 
 async function setCard(userId, card) {
@@ -192,4 +201,4 @@ function cardDoJogador(perfil, riotCardId) {
 	return id ? { id, large: cardImage(id, "large"), wide: cardImage(id, "wide"), escolhido: !!(perfil?.vip && perfil.card) } : null;
 }
 
-module.exports = { PerfilError, ESTILOS, ESTILO_NOMES, getCards, searchCards, resolveCard, getPerfil, getPerfis, setCard, setImagem, lerFundo, setEstilo, cardDoJogador };
+module.exports = { PerfilError, ESTILOS, ESTILO_NOMES, getCards, searchCards, resolveCard, getPerfil, getPerfis, setCard, setImagem, lerFundo, setEstilo, setEsconderTag, nomeRiot, cardDoJogador };

@@ -33,6 +33,7 @@ router.get("/geral", async (req, res) => {
 			ready,
 			tag: ready ? client.user.tag : null,
 			avatar: ready ? client.user.displayAvatarURL({ size: 128 }) : null,
+			banner: ready ? client.user.bannerURL({ size: 512 }) : null,
 			ping: ready ? client.ws.ping : null,
 			uptimeMs: client.uptime ?? 0,
 			servidores: client.guilds.cache.size,

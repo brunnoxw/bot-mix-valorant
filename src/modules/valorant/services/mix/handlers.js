@@ -9,7 +9,7 @@ const ValorantPlayer = require("../../models/ValorantPlayer");
 const visuais = require("../visuais");
 const { tierName } = require("../assets");
 const { createLogger } = require("../../../../utils/logger");
-const { getEmoji } = require("../../../../utils/cache");
+const { getEmoji, getEmojiData } = require("../../../../utils/cache");
 
 const log = createLogger("MIX");
 const EPH = MessageFlags.Ephemeral;
@@ -24,7 +24,7 @@ async function falha(interaction, e) {
 		const key = e.texto && RESPOSTAS[e.texto] ? e.texto : "erro_api";
 		return responder(interaction, key, cfg, key === "erro_api" ? { erro: e.message } : e.vars, opts);
 	}
-	if (e instanceof HenrikError || e instanceof players.PlayerError || e instanceof require("../perfil").PerfilError) return responder(interaction, "erro_api", cfg, { erro: e.message }, opts);
+	if (e instanceof HenrikError || e instanceof players.PlayerError || e instanceof require("../perfil").PerfilError || e instanceof require("../riot").RiotError) return responder(interaction, "erro_api", cfg, { erro: e.message }, opts);
 	log.error("Erro no mix:", e);
 	return responder(interaction, "erro_generico", cfg, {}, opts);
 }
@@ -67,16 +67,64 @@ async function entrada(interaction, r) {
 	return { vars, arquivo };
 }
 
-async function verPerfil(interaction, userId = interaction.user.id, { publico = false } = {}) {
-	await interaction.deferReply(publico ? {} : { flags: EPH });
+function botoesPerfil(alvo, dono, ver, temRiot) {
+	const botao = (v, label, emoji) => ({
+		type: 2,
+		style: ver === v ? 1 : 2,
+		label,
+		emoji: getEmojiData(emoji),
+		custom_id: `valorant:pf:${v}:${alvo}:${dono}`,
+		disabled: ver === v || (v === "riot" && !temRiot),
+	});
+	return [{ type: 1, components: [botao("mix", "Mix do servidor", "mix"), botao("riot", temRiot ? "Histórico na Riot" : "Sem conta Riot", "trofeu")] }];
+}
+
+async function gerarPerfil(interaction, userId, ver) {
 	const guildId = interaction.guildId;
-	const cfg = await getConfig(guildId);
 	const member = interaction.member;
 	const proprio = userId === member.id ? { username: member.displayName, avatar: member.displayAvatarURL({ size: 256, extension: "png" }) } : {};
 	await players.ensurePlayer(guildId, userId, proprio);
-	const png = await visuais.perfilPng({ guildId, userId, fallback: proprio });
-	const doc = await ValorantPlayer.findOne({ guildId, userId }, { username: 1 }).lean();
-	return responder(interaction, "perfil", cfg, { jogador: doc?.username ?? "" }, { arquivo: new AttachmentBuilder(png, { name: "perfil.png" }), efemera: !publico });
+	const doc = await ValorantPlayer.findOne({ guildId, userId }, { username: 1, "riot.puuid": 1 }).lean();
+	const temRiot = !!doc?.riot?.puuid;
+	const riot = ver === "riot";
+	const png = riot ? await visuais.riotPng({ guildId, userId, fallback: proprio }) : await visuais.perfilPng({ guildId, userId, fallback: proprio });
+	return {
+		key: riot ? "perfil_riot" : "perfil",
+		vars: { jogador: doc?.username ?? "" },
+		arquivo: new AttachmentBuilder(png, { name: riot ? "riot.png" : "perfil.png" }),
+		botoes: botoesPerfil(userId, interaction.user.id, ver, temRiot),
+	};
+}
+
+async function verPerfil(interaction, userId = interaction.user.id, { publico = false, ver = "mix" } = {}) {
+	await interaction.deferReply(publico ? {} : { flags: EPH });
+	const cfg = await getConfig(interaction.guildId);
+	const p = await gerarPerfil(interaction, userId, ver);
+	return responder(interaction, p.key, cfg, p.vars, { arquivo: p.arquivo, botoes: p.botoes, efemera: !publico });
+}
+
+async function trocarPerfil(interaction, ver, alvo, dono) {
+	if (interaction.user.id !== dono) {
+		return interaction.reply({ content: `${getEmoji("info")} Só quem abriu esse perfil pode trocar a visão. Use **/perfil valorant** para abrir o seu.`, flags: EPH });
+	}
+	await interaction.deferUpdate();
+	const original = interaction.message.components.map((row) => row.toJSON());
+	const setDisabled = (components, loading) => components.map((c) => {
+		if (c.type === 2 && String(c.custom_id ?? "").startsWith("valorant:pf:")) {
+			return { ...c, disabled: loading, ...(loading && c.custom_id === interaction.customId ? { label: "Carregando..." } : {}) };
+		}
+		return c.components ? { ...c, components: setDisabled(c.components, loading) } : c;
+	});
+	await interaction.editReply({ components: setDisabled(original, true) });
+	try {
+		const cfg = await getConfig(interaction.guildId);
+		const p = await gerarPerfil(interaction, alvo, ver === "riot" ? "riot" : "mix");
+		const { flags, ...resto } = montar(p.key, cfg, p.vars, { arquivo: p.arquivo, botoes: p.botoes, interaction });
+		return await interaction.editReply({ ...resto, ...(flags & V2 ? { flags: V2 } : {}), attachments: [] });
+	} catch (e) {
+		await interaction.editReply({ components: setDisabled(original, false) }).catch(() => {});
+		throw e;
+	}
 }
 
 async function verRanking(interaction, by = "elo", { publico = false } = {}) {
@@ -260,6 +308,7 @@ async function handleComponent(interaction) {
 			if (parts[2] === "regmodal") return await handleRegisterModal(interaction, parts[3] === "1");
 			return await handleQueue(interaction, parts[2]);
 		}
+		if (parts[1] === "pf") return await trocarPerfil(interaction, parts[2], parts[3], parts[4]);
 		if (parts[1] === "m") return await handleMix(interaction, parts.slice(2, -1).join(":"), parts.at(-1));
 	} catch (e) {
 		return falha(interaction, e);

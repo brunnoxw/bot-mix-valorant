@@ -6,6 +6,7 @@ const ValorantPerfilSchema = new Schema(
 	{
 		userId: { type: String, required: true, unique: true, match: /^\d{17,20}$/ },
 		estilo: { type: String, enum: ESTILOS, default: "classico" },
+		esconderTag: { type: Boolean, default: false },
 		card: {
 			type: new Schema(
 				{

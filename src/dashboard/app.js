@@ -54,7 +54,7 @@ module.exports = async function startDashboard(client) {
 	}
 
 	app.use("/api/admin", requireOwner);
-	for (const r of ["geral", "servidores", "acessos", "emojis", "configuracoes", "vips"]) {
+	for (const r of ["geral", "servidores", "acessos", "emojis", "avatar", "configuracoes", "vips"]) {
 		app.use("/api/admin", require(`./rotas/admin/${r}`));
 	}
 	for (const mod of listModules()) {

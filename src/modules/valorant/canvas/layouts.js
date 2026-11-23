@@ -796,7 +796,7 @@ async function rankingVidro(d) {
 		chip(ctx, `#${idx + 1}`, x + 26, y + 26, { bg: MEDALHAS[idx], cor: "#1b1405", font: body(18, 800), h: 36 });
 		circleImage(ctx, imgs.get(r.avatar), x + pw / 2, y + ah + 12, 40, "#fff", 3);
 		text(ctx, r.username ?? r.userId, x + pw / 2, y + ah + 92, { font: body(24, 800), color: "#fff", align: "center", maxW: pw - 30 });
-		text(ctx, r.riot ? `${r.riot.nome}#${r.riot.tag}` : "", x + pw / 2, y + ah + 118, { font: body(14, 500), color: "rgba(255,255,255,0.5)", align: "center", maxW: pw - 30 });
+		text(ctx, r.riot ? `${r.riot.nome}${r.riot.tag ? `#${r.riot.tag}` : ""}` : "", x + pw / 2, y + ah + 118, { font: body(14, 500), color: "rgba(255,255,255,0.5)", align: "center", maxW: pw - 30 });
 		text(ctx, valor(r, d.metric), x + pw / 2, y + h - 64, { font: body(first ? 64 : 54, 800), color: first ? (d.accent ?? "#fff") : "#fff", align: "center", spacing: -2 });
 		text(ctx, `${d.metricLabel ?? "ELO"} · ${r.winrate}% WR`, x + pw / 2, y + h - 30, { font: body(14, 600), color: "rgba(255,255,255,0.55)", align: "center" });
 	});

@@ -128,6 +128,14 @@ const RESPOSTAS = {
 		vars: [["jogador", "Nome do jogador do perfil", "brunno"]],
 		imagem: "perfil",
 	},
+	perfil_riot: {
+		grupo: "Perfil e ranking",
+		label: "Card do histórico na Riot",
+		descricao: "/perfil valorant ver: Riot e botão Histórico na Riot: rank, RR, últimas competitivas, agentes e atos.",
+		padrao: IMG_V2(null),
+		vars: [["jogador", "Nome do jogador do perfil", "brunno"]],
+		imagem: "riot",
+	},
 	ranking: {
 		grupo: "Perfil e ranking",
 		label: "Card de ranking",
@@ -194,7 +202,7 @@ function modeloDe(key, cfg) {
 	return def?.padrao ?? "";
 }
 
-function montar(key, cfg, vars = {}, { arquivo, efemera = true, interaction } = {}) {
+function montar(key, cfg, vars = {}, { arquivo, efemera = true, interaction, botoes = [] } = {}) {
 	const user = interaction?.user;
 	const base = {
 		usuario: user ? `<@${user.id}>` : "",
@@ -209,7 +217,7 @@ function montar(key, cfg, vars = {}, { arquivo, efemera = true, interaction } = 
 		const { components, usesImage } = T.renderComponents(modelo, v, {});
 		if (components.length) {
 			return {
-				components,
+				components: [...components, ...botoes],
 				files: usesImage && arquivo ? [arquivo] : [],
 				flags: V2 | (efemera ? EPH : 0),
 				allowedMentions: { parse: [] },
@@ -219,6 +227,7 @@ function montar(key, cfg, vars = {}, { arquivo, efemera = true, interaction } = 
 	const texto = typeof modelo === "string" ? modelo : (typeof RESPOSTAS[key]?.padrao === "string" ? RESPOSTAS[key].padrao : "");
 	return {
 		content: T.fill(String(texto).slice(0, 1800), base) || "​",
+		components: botoes,
 		files: arquivo ? [arquivo] : [],
 		flags: efemera ? EPH : 0,
 		allowedMentions: { parse: [] },
@@ -240,7 +249,7 @@ async function responder(interaction, key, cfg, vars = {}, opts = {}) {
 	try {
 		if (interaction.deferred && !interaction.replied && interaction.ephemeral !== null && !opts.followUp) {
 			const { flags, ...resto } = payload;
-			return await interaction.editReply(flags & V2 ? { ...resto, flags: V2 } : { ...resto, components: [] });
+			return await interaction.editReply(flags & V2 ? { ...resto, flags: V2 } : { ...resto, components: resto.components ?? [] });
 		}
 		if (interaction.deferred || interaction.replied) return await interaction.followUp(payload);
 		return await interaction.reply(payload);

@@ -186,6 +186,47 @@ const getMmr = (region, puuid, platform = "pc") =>
 
 const getMatch = (region, matchId) => cached(`match:${matchId}`, 360 * MIN, `/valorant/v4/match/${enc(region)}/${enc(matchId)}`);
 
+const getMmrHistory = (region, puuid, platform = "pc") =>
+	cached(`mmrh:${region}:${puuid}`, 5 * MIN, `/valorant/v2/by-puuid/mmr-history/${enc(region)}/${platform}/${enc(puuid)}`);
+
+function resumirPartida(raw, puuid) {
+	const eu = raw?.players?.find((p) => p.puuid === puuid);
+	if (!eu) return null;
+	const meu = raw.teams?.find((t) => t.team_id === eu.team_id);
+	const outro = raw.teams?.find((t) => t.team_id !== eu.team_id);
+	const rounds = raw.rounds?.length || (meu?.rounds?.won ?? 0) + (meu?.rounds?.lost ?? 0) || 1;
+	const s = eu.stats ?? {};
+	const tiros = (s.headshots ?? 0) + (s.bodyshots ?? 0) + (s.legshots ?? 0);
+	const empate = meu && outro && !meu.won && !outro.won;
+	return {
+		id: raw.metadata?.match_id ?? null,
+		mapa: raw.metadata?.map?.name ?? "?",
+		mapaId: raw.metadata?.map?.id ?? null,
+		data: raw.metadata?.started_at ?? null,
+		agente: eu.agent?.name ?? "?",
+		agenteId: eu.agent?.id ?? null,
+		venceu: empate ? null : !!meu?.won,
+		placar: [meu?.rounds?.won ?? 0, meu?.rounds?.lost ?? 0],
+		k: s.kills ?? 0,
+		d: s.deaths ?? 0,
+		a: s.assists ?? 0,
+		acs: Math.round((s.score ?? 0) / rounds),
+		adr: Math.round((s.damage?.dealt ?? 0) / rounds),
+		headshots: s.headshots ?? 0,
+		tiros,
+	};
+}
+
+async function getCompetitivas(region, puuid, size = 10, platform = "pc") {
+	const key = `comp:${region}:${puuid}`;
+	const hit = cacheGet(key);
+	if (hit !== undefined) return hit;
+	const lista = await schedule(() => rawRequest(`/valorant/v4/by-puuid/matches/${enc(region)}/${platform}/${enc(puuid)}`, { mode: "competitive", size }));
+	const resumo = (Array.isArray(lista) ? lista : []).map((raw) => resumirPartida(raw, puuid)).filter(Boolean);
+	cacheSet(key, resumo, 5 * MIN);
+	return resumo;
+}
+
 async function getRecentCustoms(region, puuid, size = 5, platform = "pc", { fresh = false } = {}) {
 	const path = `/valorant/v4/by-puuid/matches/${enc(region)}/${platform}/${enc(puuid)}`;
 	let list;
@@ -280,6 +321,9 @@ module.exports = {
 	getAccountByPuuid,
 	getMmr,
 	getMatch,
+	getMmrHistory,
+	getCompetitivas,
+	resumirPartida,
 	getRecentCustoms,
 	matchFromLists,
 	listExpiry,

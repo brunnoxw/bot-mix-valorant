@@ -52,7 +52,7 @@ export function PlayerCell({ p, base, size = "md" }: { p: ValPlayer; base: strin
         {p.riot ? (
           <p className="truncate text-xs text-muted-foreground">
             {p.riot.nome}
-            <span className="opacity-60">#{p.riot.tag}</span>
+            {p.riot.tag && <span className="opacity-60">#{p.riot.tag}</span>}
           </p>
         ) : (
           <p className="text-xs text-muted-foreground/70">não vinculado</p>

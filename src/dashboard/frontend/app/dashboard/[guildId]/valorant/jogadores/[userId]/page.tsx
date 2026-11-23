@@ -73,7 +73,7 @@ export default function JogadorPage() {
             <p className="mt-1 text-sm text-muted-foreground">
               {p.riot ? (
                 <>
-                  {p.riot.nome}#{p.riot.tag} · nível {p.riot.nivel} · {p.riot.regiao.toUpperCase()} · vinculado {timeAgo(p.riot.vinculadoEm)}
+                  {p.riot.nome}{p.riot.tag && `#${p.riot.tag}`} · nível {p.riot.nivel} · {p.riot.regiao.toUpperCase()} · vinculado {timeAgo(p.riot.vinculadoEm)}
                 </>
               ) : (
                 "Conta Riot não vinculada"

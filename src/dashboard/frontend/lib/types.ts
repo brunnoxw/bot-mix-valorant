@@ -57,6 +57,7 @@ export type AdminOverview = {
     ready: boolean;
     tag: string | null;
     avatar: string | null;
+    banner: string | null;
     ping: number | null;
     uptimeMs: number;
     servidores: number;
@@ -146,7 +147,7 @@ export type ValPlayer = {
   riot: {
     puuid: string;
     nome: string;
-    tag: string;
+    tag: string | null;
     regiao: string;
     nivel: number;
     card: string | null;
@@ -294,7 +295,7 @@ export type RespostaDef = {
   label: string;
   descricao: string | null;
   padrao: string | V2[];
-  imagem: "entrada" | "perfil" | "ranking" | null;
+  imagem: "entrada" | "perfil" | "ranking" | "riot" | null;
   soTexto: boolean;
   placeholders: { chave: string; descricao: string; exemplo: string }[];
 };

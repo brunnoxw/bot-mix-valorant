@@ -14,6 +14,7 @@ const henrik = require("./services/henrik");
 const { requireModulePermission: can } = require("../../dashboard/middlewares/auth");
 const { limiters } = require("../../dashboard/middlewares/security");
 const { audit } = require("../../dashboard/services/audit");
+const perfil = require("./services/perfil");
 
 const router = Router({ mergeParams: true });
 router.use(require("./rotas-mix"));
@@ -81,14 +82,15 @@ router.get("/overview", P("view"), async (req, res) => {
 
 router.get("/leaderboard", P("view"), async (req, res) => {
 	const by = stats.SORTS[req.query.by] ? req.query.by : "elo";
-	res.json(
-		await stats.leaderboard(req.guild.id, {
+	const result = await stats.leaderboard(req.guild.id, {
 			by,
 			limit: int(req.query.limit, 25, 1, 100),
 			skip: int(req.query.skip, 0, 0, 100000),
 			search: String(req.query.search ?? "").slice(0, 40),
-		})
-	);
+		});
+	const prefs = await perfil.getPerfis(result.rows.map((p) => p.userId));
+	for (const p of result.rows) if (prefs.get(p.userId)?.esconderTag && p.riot) p.riot.tag = null;
+	res.json(result);
 });
 
 router.get("/players", P("view"), async (req, res) => {
@@ -106,13 +108,18 @@ router.get("/players", P("view"), async (req, res) => {
 		ValorantPlayer.countDocuments(filter),
 		ValorantPlayer.find(filter).sort({ elo: -1, partidas: -1 }).skip(skip).limit(limit).lean(),
 	]);
-	res.json({ total, rows: rows.map(players.serializePlayer) });
+	const prefs = await perfil.getPerfis(rows.map((p) => p.userId));
+	const serialized = rows.map(players.serializePlayer);
+	for (const p of serialized) if (prefs.get(p.userId)?.esconderTag && p.riot) p.riot.tag = null;
+	res.json({ total, rows: serialized });
 });
 
 router.get("/players/:userId", P("view"), async (req, res) => {
 	const p = await ValorantPlayer.findOne({ guildId: req.guild.id, userId: req.params.userId }).lean();
 	if (!p) return res.status(404).json({ error: "nao_encontrado", message: "Jogador não encontrado." });
-	res.json({ player: players.serializePlayer(p), ...(await stats.playerDetails(req.guild.id, p.userId)) });
+	const player = players.serializePlayer(p);
+	if ((await perfil.getPerfil(p.userId)).esconderTag && player.riot) player.riot.tag = null;
+	res.json({ player, ...(await stats.playerDetails(req.guild.id, p.userId)) });
 });
 
 router.post("/players/link", P("players"), limiters.discord, async (req, res) => {

@@ -73,7 +73,11 @@ function isStaff(member, cfg) {
 
 async function playersMap(guildId, ids) {
 	const [list, prefs] = await Promise.all([ValorantPlayer.find({ guildId, userId: { $in: ids } }).lean(), perfil.getPerfis(ids)]);
-	return new Map(list.map((p) => [p.userId, { ...p, _card: perfil.cardDoJogador(prefs.get(p.userId), p.riot?.cardId) }]));
+	return new Map(list.map((p) => {
+		const pref = prefs.get(p.userId);
+		const riot = pref?.esconderTag && p.riot ? { ...p.riot, tag: null } : p.riot;
+		return [p.userId, { ...p, riot, _card: perfil.cardDoJogador(pref, p.riot?.cardId) }];
+	}));
 }
 
 const ultimoEntrou = new Map();
@@ -87,7 +91,7 @@ function slot(p, id, capitao, novo = false) {
 		id,
 		nome: p?.username ?? `Jogador ${id.slice(-4)}`,
 		avatar: p?.avatar ?? null,
-		riot: p?.riot ? `${p.riot.nome}#${p.riot.tag}` : "",
+		riot: p?.riot ? perfil.nomeRiot(p.riot) : "",
 		tier,
 		tierNome: tierName(tier),
 		tierIcon: tierIcon(tier, "large"),
@@ -613,7 +617,7 @@ function resultCanvasData(mix, m, map) {
 				const p = j.userId ? map.get(j.userId) : null;
 				return {
 					nome: p?.username ?? j.nome,
-					riot: `${j.nome}#${j.tag}`,
+					riot: p?.riot ? perfil.nomeRiot(p.riot) : `${j.nome}#${j.tag}`,
 					avatar: p?.avatar ?? null,
 					card: p?._card?.wide ?? null,
 					agentIcon: j.agente?.icone ?? (j.agente?.id ? agentIcon(j.agente.id) : null),
