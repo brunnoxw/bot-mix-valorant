@@ -1,10 +1,31 @@
+# Segredos: na Square, use as variáveis de ambiente do painel
 .env
 .env.*
-**/node_modules/
-.git/
+
+# Lockfile vai junto para instalar as mesmas versões testadas
+!package-lock.json
+
+# Build do painel: só o build de produção vai (a Square não instala devDependencies,
+# então rode "npm run build" antes do upload). Cache e saída do "next dev" ficam de fora.
+**/.next/cache/
+**/.next/dev/
+**/.next/trace
+**/.next/trace-build
+*.tsbuildinfo
+
+# Arquivos grandes, logs e estado local
+*.zip
+*.rar
+*.7z
 *.log
 logs/
 .cache/
-**/.next/cache/
-*.tsbuildinfo
-*.zip
+coverage/
+src/assets/emojis/.sync.json
+
+# Só de desenvolvimento
+.claude/
+biome.json
+README.md
+squarecloud.app.example
+squarecloud.ignore.example
