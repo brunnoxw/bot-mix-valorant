@@ -84,8 +84,9 @@ Use `npm run gen:secret` para gerar `JWT_SECRET`, `COOKIE_SECRET` e `ENCRYPTION_
 | Variável | Obrigatória | Descrição |
 | --- | --- | --- |
 | `NODE_ENV` | sim | `development` ou `production` |
-| `PORT` | sim | Porta do painel (bot e painel rodam no mesmo processo) |
+| `PORT` | sim | Porta do servidor HTTP (bot e API rodam no mesmo processo) |
 | `PUBLIC_URL` | sim | URL pública do painel, sem barra no fim. Usada no OAuth2 e na checagem de origem |
+| `SERVE_FRONTEND` | não | `true` (padrão) serve o Next no backend; use `false` quando o frontend estiver na Vercel |
 | `TOKEN` | sim | Token do bot |
 | `BOT_ID` | sim | ID da aplicação (também é o client_id do OAuth2) |
 | `CLIENT_SECRET` | sim | Client Secret do OAuth2 |
@@ -106,14 +107,24 @@ Use `npm run gen:secret` para gerar `JWT_SECRET`, `COOKIE_SECRET` e `ENCRYPTION_
 | Comando | O que faz |
 | --- | --- |
 | `npm run dev` | Bot + painel com reload (nodemon) |
-| `npm start` | Produção |
+| `npm start` | Produção (gera o build Next se `SERVE_FRONTEND=true`) |
 | `npm run build` | Build do painel (Next.js) |
 | `npm run check:env` | Valida o `.env` sem subir o bot |
 | `npm run lint` / `npm run check` | Biome |
 
 ### Square Cloud
 
-Copie `squarecloud.app.example` para `squarecloud.app`, ajuste o subdomínio e cadastre as variáveis no painel da Square. O comando `npm run square` builda o painel se precisar e sobe tudo num processo só.
+Copie `squarecloud.app.example` para `squarecloud.app`, ajuste o subdomínio e cadastre as variáveis no painel da Square. Com `SERVE_FRONTEND=true` (padrão), `npm run square` gera o build do painel se necessário e inicia tudo num processo só.
+
+### Vercel (frontend) + Square Cloud (backend)
+
+Para hospedar separadamente:
+
+1. Na Vercel, configure `src/dashboard/frontend` como **Root Directory** e defina `BACKEND_URL` como a URL pública do backend na Square (somente a origem, sem caminho).
+2. Na Square, defina `SERVE_FRONTEND=false` e `PUBLIC_URL` como a URL pública do frontend na Vercel (ou seu domínio próprio). Assim, o bot inicia a API sem procurar o build `.next`.
+3. No Discord Developer Portal, configure o redirect OAuth2 como `${PUBLIC_URL}/auth/discord/callback` (ou defina `DISCORD_REDIRECT_URI` com essa URL).
+
+As rewrites da Vercel encaminham `/api`, `/auth` e `/emojis-bot` ao backend. Isso mantém as chamadas e os cookies de sessão no domínio do frontend, sem exigir CORS entre a Vercel e a Square.
 
 ## Comandos
 

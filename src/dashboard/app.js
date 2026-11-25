@@ -24,12 +24,12 @@ module.exports = async function startDashboard(client) {
 	app.locals.client = client;
 
 	const server = http.createServer(app);
-	const nextApp = loadNext(server);
-	const handle = nextApp.getRequestHandler();
-	await nextApp.prepare();
+	const nextApp = env.SERVE_FRONTEND ? loadNext(server) : null;
+	const handle = nextApp?.getRequestHandler();
+	if (nextApp) await nextApp.prepare();
 
 	app.use(securityHeaders);
-	app.use((req, res, next) => (req.path.startsWith("/_next/") ? handle(req, res) : next()));
+	if (handle) app.use((req, res, next) => (req.path.startsWith("/_next/") ? handle(req, res) : next()));
 	app.get("/emojis-bot/:arquivo", (req, res, next) => {
 		const m = /^([a-zA-Z0-9_]{2,32})\.png$/.exec(req.params.arquivo);
 		if (!m) return next();
@@ -72,7 +72,8 @@ module.exports = async function startDashboard(client) {
 		next();
 	});
 
-	app.use((req, res) => handle(req, res));
+	if (handle) app.use((req, res) => handle(req, res));
+	else app.use((_req, res) => res.status(404).json({ error: "nao_encontrado" }));
 
 	app.use((err, req, res, _next) => {
 		log.error(`${req.method} ${req.path}:`, err);
@@ -85,6 +86,9 @@ module.exports = async function startDashboard(client) {
 	});
 
 	await new Promise((resolve) => server.listen(env.PORT, resolve));
-	log.ok(`Painel em ${highlight(env.PUBLIC_URL)} (porta ${env.PORT}${env.isProd ? "" : ", modo dev"})`);
+	const destination = env.SERVE_FRONTEND
+		? `Painel em ${highlight(env.PUBLIC_URL)}`
+		: `API do painel na porta ${env.PORT} (frontend em ${highlight(env.PUBLIC_URL)})`;
+	log.ok(`${destination}${env.isProd ? "" : " (modo dev)"}`);
 	return server;
 };

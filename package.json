@@ -24,9 +24,9 @@
 	},
 	"scripts": {
 		"dev": "nodemon",
-		"start": "cross-env NODE_ENV=production node src/index.js",
+		"start": "node tools/prepare-frontend.cjs && cross-env NODE_ENV=production node src/index.js",
 		"build": "npm run build -w bot-painel-web",
-		"square": "node tools/prepare-frontend.cjs && npm start",
+		"square": "npm start",
 		"check:env": "node tools/check-env.cjs",
 		"gen:secret": "node -e \"console.log(require('crypto').randomBytes(48).toString('base64url'))\"",
 		"lint": "biome lint .",

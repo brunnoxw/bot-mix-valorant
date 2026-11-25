@@ -29,6 +29,7 @@ const schema = z
 		PUBLIC_URL: z
 			.url("precisa ser uma URL (ex.: http://localhost:3000)")
 			.transform((v) => v.replace(/\/+$/, "")),
+		SERVE_FRONTEND: bool(true),
 
 		TOKEN: z.string().min(50, "token do bot inválido"),
 		BOT_ID: snowflake,
