@@ -2,6 +2,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const frontendRoot = path.dirname(fileURLToPath(import.meta.url));
+// npm workspaces hoist dependencies (including `next`) to the monorepo root's
+// node_modules, so Turbopack must use the repo root as its workspace root.
+const workspaceRoot = path.resolve(frontendRoot, "../../..");
 const backendUrl = process.env.BACKEND_URL?.replace(/\/+$/, "");
 
 const nextConfig = {
@@ -9,7 +12,7 @@ const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   turbopack: {
-    root: frontendRoot,
+    root: workspaceRoot,
   },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "cdn.discordapp.com" }],
