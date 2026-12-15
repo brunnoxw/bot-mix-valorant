@@ -1,0 +1,8 @@
+DISPLAY_NAME=Bot Mix
+DESCRIPTION=Bot de mix para Discord com ranking, temporadas e painel web.
+MAIN=src/index.js
+MEMORY=1024
+VERSION=recommended
+SUBDOMAIN=meubot
+AUTORESTART=true
+START=npm run square

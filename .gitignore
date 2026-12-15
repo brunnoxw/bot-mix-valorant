@@ -1,0 +1,44 @@
+# Dependências
+node_modules/
+
+# Segredos
+.env
+.env.*
+!.env.example
+src/database/certs/*
+!src/database/certs/.gitkeep
+*.pem
+
+# Build
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs / cache
+*.log
+logs/
+.cache/
+
+# SO
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Square
+squarecloud.app
+squarecloud.config
+squarecloud.ignore
+
+# estado do sync de emojis (por aplicação)
+src/assets/emojis/.sync.json
+
+# Backups / arquivos grandes
+*.zip
+*.rar
+*.7z
+
+# Saídas de teste locais
+coverage/

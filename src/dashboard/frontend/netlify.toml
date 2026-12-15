@@ -1,0 +1,5 @@
+# Build settings for the Next.js dashboard (npm workspace "bot-painel-web").
+# Paths are relative to this package directory (the site's base directory).
+[build]
+  command = "npm --workspace bot-painel-web run build"
+  publish = ".next"
