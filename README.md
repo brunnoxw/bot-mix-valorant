@@ -29,6 +29,65 @@
 - **Todas as mensagens editáveis** no painel, em texto ou Components V2, com placeholders e seletor de emojis.
 - **48 emojis próprios** no estilo do bot, enviados automaticamente para a aplicação.
 
+## Recursos e próximos passos
+
+> **Legenda:** itens marcados já estão disponíveis. Os demais estão **em avaliação**, sem prazo ou compromisso de implementação.
+
+### ✅ Já disponível
+
+- [x] Mix de Valorant de 2v2 a 5v5.
+- [x] Fila interativa pelo Discord.
+- [x] Balanceamento de times por ELO e rank.
+- [x] Sorteio de times e veto ou votação de mapas.
+- [x] Criação de canais de voz e movimentação dos jogadores.
+- [x] Vinculação de conta Riot e sincronização de rank.
+- [x] Busca do resultado da partida ao finalizar o mix.
+- [x] Pontuação por desempenho, MVP e sequência de vitórias.
+- [x] Ranking, estatísticas e histórico de partidas.
+- [x] Temporadas com classificação final salva.
+- [x] Painel web com login pelo Discord e permissões.
+- [x] Administração de jogadores, partidas e servidores.
+- [x] Personalização de mensagens, emojis e imagens.
+- [x] Seis estilos visuais e personalização de perfil VIP.
+- [x] Registro de ações administrativas.
+
+### 🛠️ Melhorias em avaliação
+
+Melhorias que aproveitam a estrutura atual, sem depender da integração com outro jogo:
+
+- [ ] **Confirmação de presença:** botão “Estou pronto” antes de iniciar.
+- [ ] **Lista de reservas:** preencher vagas quando alguém desistir.
+- [ ] **Punições temporárias:** bloquear a fila por abandono, com revisão da staff.
+- [ ] **Mix agendado:** inscrições antecipadas e lembretes no Discord.
+- [ ] **Preferências de função:** considerar duelista, controlador, iniciador e sentinela no balanceamento.
+- [ ] **Cargos por classificação:** atualizar cargos conforme o ELO.
+- [ ] **Conquistas e medalhas:** primeira vitória, sequência e marcos de partidas.
+- [ ] **Exportação CSV:** baixar ranking e resultados pelo painel.
+- [ ] **Contestação de resultado:** abrir uma solicitação para análise da staff.
+- [ ] **Séries MD3 e MD5:** acompanhar vários mapas no mesmo confronto.
+
+### 🏆 Expansões em avaliação
+
+- [ ] Times fixos, com nome, capitão e elenco.
+- [ ] Campeonatos com inscrições, chaveamento e resultados.
+- [ ] Ranking por equipe, separado do ranking individual.
+- [ ] Seleção de jogo no painel, com configurações e rankings independentes.
+
+<details>
+<summary><strong>🎮 Possíveis novos jogos</strong></summary>
+
+A proposta inicial é oferecer **fila, equipes, canais de voz e resultado informado pela staff**. A automação dos resultados será avaliada separadamente, conforme a disponibilidade e as permissões das APIs de cada jogo.
+
+- [ ] **Counter-Strike 2:** mix 5v5, veto e ranking próprio. A [API da FACEIT](https://docs.faceit.com/api/data/) pode fornecer dados de partidas realizadas na plataforma; não equivale a automatizar qualquer servidor privado.
+- [ ] **League of Legends:** personalizadas 5v5, preferência de posição e ranking próprio. A [Tournament API da Riot](https://developer.riotgames.com/docs/lol) oferece códigos de lobby e retorno de resultados, dependendo do acesso necessário à API.
+- [ ] **Rocket League:** filas 2v2 e 3v3, equipes e resultado manual na primeira versão.
+- [ ] **Overwatch 2:** filas por função, equipes e resultado manual na primeira versão.
+- [ ] **Modo genérico:** cadastrar um jogo, definir tamanho dos times e registrar resultados sem depender de API externa.
+
+</details>
+
+**Ordem sugerida de evolução:** confirmação de presença → reservas → punições → agendamento → modo genérico → primeiro jogo adicional.
+
 ## Galeria
 
 Expanda um estilo para ver todas as 7 imagens: fila, entrada, veto, partida, resultado, ranking e perfil.
