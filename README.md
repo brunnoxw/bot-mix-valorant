@@ -31,13 +31,79 @@
 
 ## Galeria
 
-Prévia das imagens do bot na variante **Tática** (`estilo: "tatico"`).
+Expanda um estilo para ver todas as 7 imagens: fila, entrada, veto, partida, resultado, ranking e perfil.
+
+<details open>
+<summary><strong>Tático</strong></summary>
 
 <div align="center">
-<img src=".github/assets/resultado.jpg" alt="Resultado" width="49%"> <img src=".github/assets/ranking.jpg" alt="Ranking" width="49%">
-<img src=".github/assets/partida.jpg" alt="Partida" width="49%"> <img src=".github/assets/perfil.jpg" alt="Perfil" width="49%">
-<img src=".github/assets/entrada.jpg" alt="Entrada na fila" width="49%"> <img src=".github/assets/veto.jpg" alt="Veto de mapas" width="49%">
+<img src=".github/assets/fila.jpg" alt="Fila do mix — Tático" width="820">
+<img src=".github/assets/resultado.jpg" alt="Resultado — Tático" width="49%"> <img src=".github/assets/ranking.jpg" alt="Ranking — Tático" width="49%">
+<img src=".github/assets/partida.jpg" alt="Partida — Tático" width="49%"> <img src=".github/assets/perfil.jpg" alt="Perfil — Tático" width="49%">
+<img src=".github/assets/entrada.jpg" alt="Entrada na fila — Tático" width="49%"> <img src=".github/assets/veto.jpg" alt="Veto de mapas — Tático" width="49%">
 </div>
+
+</details>
+
+<details>
+<summary><strong>Clássico</strong></summary>
+
+<div align="center">
+<img src=".github/assets/classico/fila.jpg" alt="Fila do mix — Clássico" width="820">
+<img src=".github/assets/classico/resultado.jpg" alt="Resultado — Clássico" width="49%"> <img src=".github/assets/classico/ranking.jpg" alt="Ranking — Clássico" width="49%">
+<img src=".github/assets/classico/partida.jpg" alt="Partida — Clássico" width="49%"> <img src=".github/assets/classico/perfil.jpg" alt="Perfil — Clássico" width="49%">
+<img src=".github/assets/classico/entrada.jpg" alt="Entrada na fila — Clássico" width="49%"> <img src=".github/assets/classico/veto.jpg" alt="Veto de mapas — Clássico" width="49%">
+</div>
+
+</details>
+
+<details>
+<summary><strong>E-sports</strong></summary>
+
+<div align="center">
+<img src=".github/assets/esports/fila.jpg" alt="Fila do mix — E-sports" width="820">
+<img src=".github/assets/esports/resultado.jpg" alt="Resultado — E-sports" width="49%"> <img src=".github/assets/esports/ranking.jpg" alt="Ranking — E-sports" width="49%">
+<img src=".github/assets/esports/partida.jpg" alt="Partida — E-sports" width="49%"> <img src=".github/assets/esports/perfil.jpg" alt="Perfil — E-sports" width="49%">
+<img src=".github/assets/esports/entrada.jpg" alt="Entrada na fila — E-sports" width="49%"> <img src=".github/assets/esports/veto.jpg" alt="Veto de mapas — E-sports" width="49%">
+</div>
+
+</details>
+
+<details>
+<summary><strong>Vidro</strong></summary>
+
+<div align="center">
+<img src=".github/assets/vidro/fila.jpg" alt="Fila do mix — Vidro" width="820">
+<img src=".github/assets/vidro/resultado.jpg" alt="Resultado — Vidro" width="49%"> <img src=".github/assets/vidro/ranking.jpg" alt="Ranking — Vidro" width="49%">
+<img src=".github/assets/vidro/partida.jpg" alt="Partida — Vidro" width="49%"> <img src=".github/assets/vidro/perfil.jpg" alt="Perfil — Vidro" width="49%">
+<img src=".github/assets/vidro/entrada.jpg" alt="Entrada na fila — Vidro" width="49%"> <img src=".github/assets/vidro/veto.jpg" alt="Veto de mapas — Vidro" width="49%">
+</div>
+
+</details>
+
+<details>
+<summary><strong>Pôster</strong></summary>
+
+<div align="center">
+<img src=".github/assets/poster/fila.jpg" alt="Fila do mix — Pôster" width="820">
+<img src=".github/assets/poster/resultado.jpg" alt="Resultado — Pôster" width="49%"> <img src=".github/assets/poster/ranking.jpg" alt="Ranking — Pôster" width="49%">
+<img src=".github/assets/poster/partida.jpg" alt="Partida — Pôster" width="49%"> <img src=".github/assets/poster/perfil.jpg" alt="Perfil — Pôster" width="49%">
+<img src=".github/assets/poster/entrada.jpg" alt="Entrada na fila — Pôster" width="49%"> <img src=".github/assets/poster/veto.jpg" alt="Veto de mapas — Pôster" width="49%">
+</div>
+
+</details>
+
+<details>
+<summary><strong>Limpo</strong></summary>
+
+<div align="center">
+<img src=".github/assets/limpo/fila.jpg" alt="Fila do mix — Limpo" width="820">
+<img src=".github/assets/limpo/resultado.jpg" alt="Resultado — Limpo" width="49%"> <img src=".github/assets/limpo/ranking.jpg" alt="Ranking — Limpo" width="49%">
+<img src=".github/assets/limpo/partida.jpg" alt="Partida — Limpo" width="49%"> <img src=".github/assets/limpo/perfil.jpg" alt="Perfil — Limpo" width="49%">
+<img src=".github/assets/limpo/entrada.jpg" alt="Entrada na fila — Limpo" width="49%"> <img src=".github/assets/limpo/veto.jpg" alt="Veto de mapas — Limpo" width="49%">
+</div>
+
+</details>
 
 ## Painel web
 
