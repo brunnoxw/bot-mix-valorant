@@ -31,6 +31,8 @@
 
 ## Galeria
 
+Prévia das imagens do bot na variante **Tática** (`estilo: "tatico"`).
+
 <div align="center">
 <img src=".github/assets/resultado.jpg" alt="Resultado" width="49%"> <img src=".github/assets/ranking.jpg" alt="Ranking" width="49%">
 <img src=".github/assets/partida.jpg" alt="Partida" width="49%"> <img src=".github/assets/perfil.jpg" alt="Perfil" width="49%">
