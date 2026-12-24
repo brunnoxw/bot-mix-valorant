@@ -297,7 +297,7 @@ Feito por **eaebb**.
 <a href="https://discord.com/users/687022032726392839">
   <picture>
     <source media="(max-width: 640px)" srcset="https://api.eae.bio/api/discord-card/687022032726392839?layout=compacto">
-    <img alt="eaebb no Discord" src="https://api.nnbio.wtf/api/discord-card/687022032726392839" width="820">
+    <img alt="eaebb no Discord" src="https://api.eae.bio/api/discord-card/687022032726392839" width="820">
   </picture>
 </a>
 
